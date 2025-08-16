@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { supabase } from '../supabase';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 const SignupPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -20,7 +20,7 @@ const SignupPage = () => {
         password: password,
       });
       if (error) throw error;
-      alert('Signup successful! Please check your email to verify your account.');
+      toast.success('Signup successful! Please check your email to verify your account.');
       navigate('/');
     } catch (err) {
       setError(err.message);
@@ -32,12 +32,17 @@ const SignupPage = () => {
   return (
     <div className="form-container">
       <form onSubmit={handleSubmit}>
-        <h2>Sign Up</h2>
+        <h2>Create an Account</h2>
         {error && <p className="error">{error}</p>}
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required />
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" required />
-        <button type="submit" disabled={loading}>{loading ? 'Signing up...' : 'Sign Up'}</button>
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (at least 6 characters)" required />
+        <button type="submit" disabled={loading}>{loading ? 'Creating Account...' : 'Sign Up'}</button>
       </form>
+      <div className="form-links-container" style={{justifyContent: 'center'}}>
+        <span>
+          Already have an account? <Link to="/login">Login</Link>
+        </span>
+      </div>
     </div>
   );
 };

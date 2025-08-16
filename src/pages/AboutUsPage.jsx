@@ -24,16 +24,12 @@ const AboutUsPage = () => {
                 <h2>Meet the Founder</h2>
                 <div className="founder-card">
                     <img 
-                        // =========================================================
-                        // !! सबसे ज़रूरी: यहाँ अपनी फोटो का असली नाम डालें !!
-                        // !! जैसे: src="/assets/mahi.jpg" या src="/assets/photo.png" !!
-                        // =========================================================
-                        src="/assets/my-photo.jpg" 
-                        alt="Founder Photo" 
+                        src="/assets/my-photo.jpg" // <-- सुनिश्चित करें कि यह पाथ और नाम सही है
+                        alt="Founder" 
                         className="founder-photo" 
                     />
                     <div className="founder-details">
-                        <h3>Mahendra </h3>
+                        <h3>Mahi [Your Last Name]</h3>
                         <h4>Founder & Developer of CloudNotes</h4>
                         <p className="founder-bio">
                             I am a passionate developer and a student, just like you. I built CloudNotes in my spare time with the goal of solving a real-world problem I faced every day. I believe technology can make our student life much easier, and this is my first step in that direction.

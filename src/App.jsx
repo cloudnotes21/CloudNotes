@@ -42,7 +42,7 @@ function App() {
           {/* Protected Routes (Login Required) */}
           <Route element={<ProtectedRoute />}>
             <Route path="profile" element={<ProfilePage />} />
-            <Route path="smart-prep/:subjectId" element={<SmartPrepZonePage />} />
+            <Route path="smart-prep" element={<SmartPrepZonePage />} /> {/* CORRECTED ROUTE */}
             <Route path="request-note" element={<RequestNotePage />} />
             <Route path="updates" element={<CollegeUpdatesPage />} />
             <Route path="reminders" element={<StudyRemindersPage />} />

@@ -6,6 +6,30 @@ import HeroBackground from '../components/HeroBackground';
 const HomePage = () => {
     const [latestSubjects, setLatestSubjects] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        const checkUser = async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            setUser(user);
+        };
+
+        const fetchLatestSubjects = async () => {
+            setLoading(true);
+            try {
+                const { data, error } = await supabase.from('subjects').select('*').order('created_at', { ascending: false }).limit(4);
+                if (error) throw error;
+                setLatestSubjects(data);
+            } catch (error) {
+                console.error("Error fetching latest subjects:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        checkUser();
+        fetchLatestSubjects();
+    }, []);
 
     const createDirectDownloadLink = (googleDriveLink) => {
         try {
@@ -17,21 +41,6 @@ const HomePage = () => {
             return googleDriveLink;
         }
     };
-
-    useEffect(() => {
-        const fetchLatestSubjects = async () => {
-            try {
-                const { data, error } = await supabase.from('subjects').select('*').order('created_at', { ascending: false }).limit(4);
-                if (error) throw error;
-                setLatestSubjects(data);
-            } catch (error) {
-                console.error("Error fetching latest subjects:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchLatestSubjects();
-    }, []);
 
     return (
         <main>
@@ -48,32 +57,35 @@ const HomePage = () => {
                 <div className="container">
                     <h2 data-aos="fade-up">Core Features</h2>
                     <div className="features-grid">
-                        {/* CORRECTED: All cards are now Links pointing to the correct pages */}
-                        <Link to="/notes" className="feature-card" data-aos="fade-up" data-aos-delay="200" style={{textDecoration: 'none'}}>
+                        <Link to="/notes" className="feature-card" data-aos="fade-up" data-aos-delay="100" style={{textDecoration: 'none'}}>
+                            <i className="fas fa-file-pdf"></i>
+                            <h3>PDF Notes</h3>
+                            <p>Find and download all subject notes as PDFs. (Free for all)</p>
+                        </Link>
+                        <Link to="/smart-prep" className="feature-card" data-aos="fade-up" data-aos-delay="200" style={{textDecoration: 'none'}}>
                             <i className="fas fa-star"></i>
                             <h3>SmartPrep Zone</h3>
-                            <p>Get IMP Questions and PYQ analysis for exams. (Login Required)</p>
+                            <p>{user ? "Access IMP Questions and PYQ analysis for exams." : "Get IMP Questions for exams. (Login Required)"}</p>
                         </Link>
-                        <Link to="/request-note" className="feature-card" data-aos="fade-up" data-aos-delay="200" style={{textDecoration: 'none'}}>
+                        <Link to="/request-note" className="feature-card" data-aos="fade-up" data-aos-delay="300" style={{textDecoration: 'none'}}>
                             <i className="fas fa-question-circle"></i>
                             <h3>Request a Note</h3>
-                            <p>If a note is missing, easily submit a request for it. (Login Required)</p>
+                            <p>{user ? "Submit a request for any missing note." : "Easily submit a request for a missing note. (Login Required)"}</p>
                         </Link>
-                        <Link to="/updates" className="feature-card" data-aos="fade-up" data-aos-delay="300" style={{textDecoration: 'none'}}>
+                        <Link to="/updates" className="feature-card" data-aos="fade-up" data-aos-delay="400" style={{textDecoration: 'none'}}>
                             <i className="fas fa-bell"></i>
                             <h3>College Updates</h3>
-                            <p>Stay informed with official announcements. (Login Required)</p>
+                            <p>{user ? "Check the latest official announcements." : "Stay informed with official announcements. (Login Required)"}</p>
                         </Link>
-                        <Link to="/reminders" className="feature-card" data-aos="fade-up" data-aos-delay="400" style={{textDecoration: 'none'}}>
+                        <Link to="/reminders" className="feature-card" data-aos="fade-up" data-aos-delay="500" style={{textDecoration: 'none'}}>
                             <i className="fas fa-clock"></i>
                             <h3>Study Reminders</h3>
-                            <p>Set browser notifications to stay disciplined. (Login Required)</p>
+                            <p>{user ? "Set browser notifications to stay disciplined." : "Set study reminders. (Login Required)"}</p>
                         </Link>
                     </div>
                 </div>
             </section>
             
-            {/* The rest of the page remains the same */}
             <section id="tools" className="tools-section">
                 <div className="container">
                     <h2 data-aos="fade-up">Useful Tools for You</h2>
@@ -136,8 +148,12 @@ const HomePage = () => {
             <section id="cta" className="cta-section">
                 <div className="container" data-aos="fade-up">
                     <h2>Ready to Ace Your Exams?</h2>
-                    <p>Join the CloudNotes community today. It's free and always will be.</p>
-                    <Link to="/signup" className="cta-button">Sign Up For Free</Link>
+                    {/* UPDATED: This button will now change based on login status */}
+                    {user ? (
+                        <Link to="/smart-prep" className="cta-button">Go to SmartPrep Zone</Link>
+                    ) : (
+                        <Link to="/signup" className="cta-button">Sign Up For Free</Link>
+                    )}
                 </div>
             </section>
         </main>
